@@ -6,7 +6,7 @@ spring:
     name: NOTIFICATION-SERVICE
   ai:
     openai:
-          api-key: "YOURKEY"
+          api-key: ${OPENAI_API_KEY}
 
 eureka:
   client:

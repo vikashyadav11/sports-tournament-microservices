@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8181
 
 spring:
   application:
@@ -19,6 +19,11 @@ spring:
               uri: lb://TOURNAMENT-SERVICE
               predicates:
                 - Path=/tournaments/**
+
+            - id: team-service
+              uri: lb://TEAM-SERVICE
+              predicates:
+                - Path=/teams/**
 
 eureka:
   client:
