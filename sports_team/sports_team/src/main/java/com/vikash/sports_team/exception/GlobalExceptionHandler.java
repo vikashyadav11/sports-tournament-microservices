@@ -63,4 +63,15 @@ public class GlobalExceptionHandler {
                         "Something went wrong. Please try again later."
                 ));
     }
+
+    @ExceptionHandler(ServiceUnavailableException.class)
+    public ResponseEntity<Map<String, String>> handleServiceUnavailable(
+            ServiceUnavailableException ex) {
+
+        log.error("Service unavailable: {}", ex.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE) // 503
+                .body(Map.of("message", ex.getMessage()));
+    }
 }

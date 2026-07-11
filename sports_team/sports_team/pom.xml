@@ -13,7 +13,7 @@
 		<relativePath/>
 	</parent>
 
-	<groupId>com.shivang</groupId>
+	<groupId>com.vikash</groupId>
 	<artifactId>sports_team</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>sports_team</name>
@@ -58,6 +58,11 @@
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-openfeign</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
 		</dependency>
 
 		<!-- PostgreSQL -->

@@ -8,6 +8,7 @@ import com.vikash.sports_team.entity.TeamMember;
 import com.vikash.sports_team.entity.TeamRegistration;
 import com.vikash.sports_team.exception.BadRequestException;
 import com.vikash.sports_team.exception.ResourceNotFoundException;
+import com.vikash.sports_team.exception.ServiceUnavailableException;
 import com.vikash.sports_team.repository.TeamMemberRepository;
 import com.vikash.sports_team.repository.TeamRegistrationRepository;
 import com.vikash.sports_team.repository.TeamRepository;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 
 import java.util.List;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 
 @Service
 @RequiredArgsConstructor
@@ -29,25 +31,21 @@ public class TeamService {
     private final TeamRegistrationRepository teamRegistrationRepository;
 
 
+    @CircuitBreaker(
+            name = "tournamentService",
+            fallbackMethod = "createTeamFallback"
+    )
     public Team createTeam(
             TeamRequest request,
             String captainEmail) {
+
         log.info("Creating team: {}", request.getTeamName());
-        try {
 
-            TournamentResponse tournament =
-                    tournamentClient.getTournament(request.getTournamentId());
+        TournamentResponse tournament =
+                tournamentClient.getTournament(request.getTournamentId());
 
-            log.info("Tournament {} verified successfully", request.getTournamentId());
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-
-            throw new ResourceNotFoundException(
-                    "Tournament not found"
-            );
-        }
+        log.info("Tournament {} verified successfully",
+                request.getTournamentId());
 
         Team team = Team.builder()
                 .teamName(request.getTeamName())
@@ -55,9 +53,25 @@ public class TeamService {
                 .tournamentId(request.getTournamentId())
                 .build();
 
-        log.info("Team {} created successfully", team.getTeamName());
+        log.info("Team {} created successfully",
+                team.getTeamName());
+
         return teamRepository.save(team);
     }
+
+
+    public Team createTeamFallback(
+            TeamRequest request,
+            String captainEmail,
+            Exception ex) {
+
+        log.error("Circuit Breaker Activated: {}", ex.getMessage());
+
+        throw new ServiceUnavailableException(
+                "Tournament Service is temporarily unavailable. Please try again later."
+        );
+    }
+
 
     public TeamMember joinTeam(Long teamId,
                                String playerEmail) {
